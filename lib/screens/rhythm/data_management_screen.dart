@@ -49,6 +49,31 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
     }
   }
 
+  Future<void> _clearAll() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('清空全部本地记录'),
+        content: const Text('此操作将删除所有记录且不可恢复，确定继续吗？'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('取消'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('确认清空'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await ref.read(databaseProvider).clearAllRecords();
+    if (!mounted) return;
+    _refreshAll();
+    _showSnack('已清空全部本地记录');
+  }
+
   Future<String?> _showRestoreDialog(BackupData data) {
     return showDialog<String>(
       context: context,
@@ -151,6 +176,15 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
               ),
             ),
           ),
+          const SizedBox(height: AppDimens.spacingSm),
+          _actionCard(
+            icon: Icons.delete_forever_outlined,
+            title: '清空全部本地记录',
+            subtitle: '删除所有记录（不可恢复）',
+            trailing: const Icon(Icons.chevron_right, color: AppColors.textHint),
+            onTap: _clearAll,
+            danger: true,
+          ),
         ],
       ),
     );
@@ -162,7 +196,11 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
     required String subtitle,
     required Widget trailing,
     required VoidCallback? onTap,
+    bool danger = false,
   }) {
+    final iconColor = danger ? AppColors.danger : AppColors.primary;
+    final iconBg =
+        danger ? AppColors.danger.withValues(alpha: 0.1) : AppColors.primaryLight;
     return Card(
       color: AppColors.card,
       elevation: 0,
@@ -181,10 +219,10 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: AppColors.primaryLight,
+                  color: iconBg,
                   borderRadius: BorderRadius.circular(AppDimens.radiusMedium),
                 ),
-                child: Icon(icon, color: AppColors.primary, size: 22),
+                child: Icon(icon, color: iconColor, size: 22),
               ),
               const SizedBox(width: AppDimens.spacingMd),
               Expanded(

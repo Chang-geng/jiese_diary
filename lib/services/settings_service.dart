@@ -6,12 +6,10 @@ import 'package:uuid/uuid.dart';
 
 import '../models/field_config_model.dart';
 import '../models/plan_model.dart';
-import '../models/record_model.dart';
 import '../models/rhythm_plan_model.dart';
-import 'database_helper.dart';
 
-/// 设置服务：管理自定义字段开关/排序与节律限额配置（shared_preferences），
-/// 并提供一键生成测试记录的调试方法。
+/// 设置服务：管理自定义字段开关/排序、节律限额配置与个人资料
+/// （shared_preferences 持久化）。
 class SettingsService {
   SettingsService._();
 
@@ -45,18 +43,6 @@ class SettingsService {
     FieldConfigModel(key: 'location', label: '地点', enabled: false, sortOrder: 6),
     FieldConfigModel(key: 'emotion', label: '欲望强度', enabled: false, sortOrder: 7),
   ];
-
-  static const List<String> _mockNotes = [
-    '状态不错',
-    '稍微有点累',
-    '正常记录',
-    '感觉良好',
-    '需要休息',
-  ];
-
-  static const List<String> _mockLocations = ['家里', '办公室', '户外', '健身房'];
-
-  static const List<String> _mockEmotions = ['轻微', '中等', '强烈', '极强'];
 
   // ---- 字段开关配置 ----
 
@@ -215,46 +201,6 @@ class SettingsService {
   String _generateNickname() {
     final n = 1000 + Random().nextInt(9000);
     return '行者#$n';
-  }
-
-  // ---- 测试数据 ----
-
-  /// 一键生成最近 30 天的逼真测试记录（会先清空现有记录）。
-  /// 返回插入的记录条数。
-  Future<int> generateMockRecords() async {
-    final helper = DatabaseHelper.instance;
-    await helper.clearAllRecords();
-
-    final random = Random(42);
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    var inserted = 0;
-
-    for (var i = 29; i >= 0; i--) {
-      final day = today.subtract(Duration(days: i));
-      // 约 1/4 的日期留空，让热力图更真实。
-      if (random.nextInt(4) == 0) {
-        continue;
-      }
-      final record = RecordModel(
-        timestamp: day.add(
-          Duration(hours: 8 + random.nextInt(12), minutes: random.nextInt(60)),
-        ),
-        count: 1 + random.nextInt(3),
-        durationMinutes: 10 + random.nextInt(50),
-        comfortScore: 1 + random.nextInt(5),
-        note: _mockNotes[random.nextInt(_mockNotes.length)],
-        extraFields: <String, dynamic>{
-          if (random.nextBool())
-            'location': _mockLocations[random.nextInt(_mockLocations.length)],
-          if (random.nextBool())
-            'emotion': _mockEmotions[random.nextInt(_mockEmotions.length)],
-        },
-      );
-      await helper.insertRecord(record);
-      inserted++;
-    }
-    return inserted;
   }
 
   List<dynamic>? _decodeList(String raw) {

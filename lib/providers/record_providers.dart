@@ -55,11 +55,3 @@ Future<void> saveRecord(WidgetRef ref, RecordModel record) async {
   ref.invalidate(selectedDateRecordsProvider);
   LeaderboardService.syncFromLocal();
 }
-
-/// 生成 30 天演示数据，并刷新相关数据。
-Future<void> generateMockData(WidgetRef ref) async {
-  await ref.read(settingsServiceProvider).generateMockRecords();
-  ref.invalidate(allRecordsProvider);
-  ref.invalidate(selectedDateRecordsProvider);
-  LeaderboardService.syncFromLocal();
-}

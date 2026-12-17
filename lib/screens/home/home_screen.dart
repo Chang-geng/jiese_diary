@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -34,17 +33,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final plan = ref.watch(planProvider).valueOrNull;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_titleFor(selectedDate)),
-        actions: [
-          if (kDebugMode)
-            IconButton(
-              tooltip: '生成演示数据',
-              icon: const Icon(Icons.auto_awesome),
-              onPressed: () => generateMockData(ref),
-            ),
-        ],
-      ),
+      appBar: AppBar(title: Text(_titleFor(selectedDate))),
       floatingActionButton: FloatingActionButton(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
