@@ -1,7 +1,7 @@
 name: rhythm_app
 description: 个人习惯与生理节律记录、数据洞察跨平台应用（纯本地存储，无后端服务器）。
 publish_to: 'none'
-version: 0.1.0+1
+version: 1.0.0+1
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
