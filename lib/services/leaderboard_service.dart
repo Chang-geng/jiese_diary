@@ -27,7 +27,8 @@ class LeaderboardService {
       final nickname = await settings.loadNickname();
       final optIn = await settings.loadOptInLeaderboard();
       final records = await DatabaseHelper.instance.getAllRecords();
-      final disciplineDays = computeStreakDays(records);
+      final startDate = await settings.loadStartDate();
+      final disciplineDays = computeStreakDays(records, startDate: startDate);
       final impulseDays = computeFlyStreakDays(records);
       final title = TitleBadgeModel.badgeFor(disciplineDays).title;
       await instance.sync(

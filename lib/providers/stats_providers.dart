@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/record_model.dart';
 import '../models/stats_summary.dart';
+import '../services/settings_service.dart';
 import '../services/stats_calculator.dart';
 import 'record_providers.dart';
 
@@ -18,7 +19,8 @@ final statsProvider = FutureProvider<StatsSummary>((ref) async {
 /// 当前连续自律天数（用于称号与排行榜）。
 final streakDaysProvider = FutureProvider<int>((ref) async {
   final records = await ref.watch(allRecordsProvider.future);
-  return computeStreakDays(records);
+  final startDate = await SettingsService.instance.loadStartDate();
+  return computeStreakDays(records, startDate: startDate);
 });
 
 /// 当前连续起飞天数（连续创建记录的天数，用于魔丸排行榜）。

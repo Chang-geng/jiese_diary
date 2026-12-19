@@ -24,6 +24,7 @@ class SettingsService {
   static const String _keyNickname = 'nickname';
   static const String _keyAvatarPath = 'avatar_path';
   static const String _keyOptInLeaderboard = 'opt_in_leaderboard';
+  static const String _keyStartDate = 'start_date';
 
   /// 静心图库随机图片 API 默认基础地址。
   static const String defaultRandomImageApiUrl =
@@ -165,10 +166,16 @@ class SettingsService {
     return id;
   }
 
-  /// 读取昵称，未设置时返回随机代号（如「行者#4821」）。
+  /// 读取昵称，未设置时生成随机代号（如「行者#4821」）并持久化。
   Future<String> loadNickname() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(_keyNickname) ?? _generateNickname();
+    final existing = prefs.getString(_keyNickname);
+    if (existing != null && existing.isNotEmpty) {
+      return existing;
+    }
+    final generated = _generateNickname();
+    await prefs.setString(_keyNickname, generated);
+    return generated;
   }
 
   Future<void> saveNickname(String nickname) async {
@@ -185,6 +192,22 @@ class SettingsService {
   Future<void> saveAvatarPath(String path) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_keyAvatarPath, path);
+  }
+
+  /// 自律起始日期（首次访问时自动记录为当天，作为「从未破戒」时的锚点）。
+  Future<DateTime> loadStartDate() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_keyStartDate);
+    if (raw != null && raw.isNotEmpty) {
+      final parsed = DateTime.tryParse(raw);
+      if (parsed != null) {
+        return DateTime(parsed.year, parsed.month, parsed.day);
+      }
+    }
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    await prefs.setString(_keyStartDate, today.toIso8601String());
+    return today;
   }
 
   /// 是否参与公开排行榜（默认 false）。

@@ -5,6 +5,7 @@ import 'screens/calm/calm_screen.dart';
 import 'screens/home/home_screen.dart';
 import 'screens/profile/profile_screen.dart';
 import 'screens/rhythm/rhythm_screen.dart';
+import 'services/settings_service.dart';
 import 'theme/app_theme.dart';
 
 void main() {
@@ -35,6 +36,13 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int _currentIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // 首次启动时记录自律起始日期，作为「从未破戒」天数的锚点。
+    SettingsService.instance.loadStartDate();
+  }
 
   static const List<Widget> _pages = [
     HomeScreen(),

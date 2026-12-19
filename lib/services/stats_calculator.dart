@@ -8,16 +8,22 @@ int dayKey(DateTime d) => d.year * 10000 + d.month * 100 + d.day;
 /// 本应用记录一次即视为破戒，因此：
 /// - 今天有记录（破戒）时为 0；
 /// - 否则从今天向前数，直到遇到最近一次破戒日期为止。
-int computeStreakDays(List<RecordModel> records) {
+/// - 从未破戒时以 [startDate] 为锚点（起始日视为第 0 天）；
+///   未提供 [startDate] 时保守计为 0。
+int computeStreakDays(List<RecordModel> records, {DateTime? startDate}) {
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
   final relapseDays = <int>{};
   for (final r in records) {
     relapseDays.add(dayKey(r.timestamp));
   }
-  // 从未破戒时无锚点，保守计为 0（新起点）。
   if (relapseDays.isEmpty) {
-    return 0;
+    if (startDate == null) {
+      return 0;
+    }
+    final start = DateTime(startDate.year, startDate.month, startDate.day);
+    final diff = today.difference(start).inDays;
+    return diff < 0 ? 0 : diff;
   }
   var streak = 0;
   var cursor = today;

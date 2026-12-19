@@ -31,6 +31,8 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
 
   Future<List<LeaderboardEntry>> _fetch() async {
     final userId = await ref.read(userIdProvider.future);
+    // 先推送本地最新天数，再拉取榜单，确保自己的自律天数不是陈旧值。
+    await LeaderboardService.syncFromLocal();
     final type = _type == _LeaderboardType.discipline ? 'discipline' : 'impulse';
     return LeaderboardService.instance
         .fetchLeaderboard(type: type, userId: userId);
